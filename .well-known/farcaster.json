@@ -1,8 +1,8 @@
 {
   "accountAssociation": {
-    "header": "PASTE_HEADER_FROM_FARCASTER_MANIFEST_TOOL",
-    "payload": "PASTE_PAYLOAD_FROM_FARCASTER_MANIFEST_TOOL",
-    "signature": "PASTE_SIGNATURE_FROM_FARCASTER_MANIFEST_TOOL"
+    "header": "eyJmaWQiOjMzNTQ2NzMsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHgyMjUxNEU2NUFlREZlMTk5MDIyZjUxMkUyREUyY2QwRjUwQjk2MDk1In0",
+    "payload": "eyJkb21haW4iOiJmcmllbmRzaGlwLW9yZ2FuaXplci52ZXJjZWwuYXBwIn0",
+    "signature": "CqMb7kPytP++D6qWSRqfTucr6/JoINK+gm73KZzgMocbxlUzZXy1FgJdue1HPAss/QV+4Z/weOVjOCI4zp36YBw="
   },
   "miniapp": {
     "version": "1",
