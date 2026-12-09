@@ -237,7 +237,7 @@
     <b>EXAMPLE CREW</b>
     <span>This is Ben Hammond’s crew (@bhammond), pulled from the Neynar API on Dec 9, 2026. Open NS Friends inside Farcaster and it swaps in your crew automatically — or look anyone up above.</span>
   </div>
-  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 11 · tappable profiles</p>
+  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 12 · profile links fixed</p>
   <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
@@ -248,7 +248,7 @@
     window.__fcSdk = sdk;
     try { await sdk.actions.ready(); } catch(e) {}
     const inApp = await sdk.isInMiniApp().catch(function(){ return false; });
-    if (inApp) {
+    if (inApp) { window.__fcInApp = true;
       try { const ctx = await sdk.context; if (ctx) { window.__fcContext = ctx; window.dispatchEvent(new Event("fc-context")); } } catch(e) {}
       try { const res = await sdk.quickAuth.getToken(); if (res && res.token) { window.__fcToken = res.token; window.dispatchEvent(new Event("fc-token")); } } catch(e) {}
     }
@@ -298,7 +298,7 @@ function tap(){
 /* External links go through the host when inside Farcaster. */
 function fcOpen(url){
   var s = fcSdk();
-  if(s && s.actions && s.actions.openUrl){
+  if(window.__fcInApp && s && s.actions && s.actions.openUrl){
     try{ s.actions.openUrl(url); return; }catch(e){}
   }
   window.open(url, "_blank", "noopener");
@@ -312,7 +312,7 @@ function openProfile(fid){
   if(!p) return;
   tap();
   var s = fcSdk() || window.__fcSdk;
-  if(s && s.actions && s.actions.viewProfile && p.fid){
+  if(window.__fcInApp && s && s.actions && s.actions.viewProfile && p.fid){
     try { var r = s.actions.viewProfile({fid: p.fid}); if(r && r.catch) r.catch(function(){}); return; } catch(e) {}
   }
   fcOpen("https://farcaster.xyz/" + p.username);
