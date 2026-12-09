@@ -500,7 +500,7 @@ function personHtml(p){
     '<div class="p-id"><div class="name">' + esc(p.display_name) +
     (p.mutual ? '<span class="mutual">Mutual</span>' : '') +
     (p.reconnected ? '<span class="reconnected-tag">Reconnect opened</span>' : '') +
-    '<span class="sample-tag">Sample</span></div>' +
+    '</div>' +
     '<div class="handle">@' + esc(p.username) + ' · FID ' + p.fid + '</div></div>' +
     '<div class="rank"><b>' + st + '</b><span>strength</span></div></div>';
   h += '<div class="bar" aria-hidden="true"><i style="width:' + st + '%"></i></div>';
