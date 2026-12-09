@@ -173,11 +173,6 @@
     <p>The people you <strong>actually interact with</strong> here — replies, likes, recasts, mentions — ranked, sorted into circles, with the quiet ones flagged so you can reconnect in one tap.</p>
   </header>
 
-  <div class="sample-strip" role="note">
-    <b>REAL DATA</b>
-    <span>Pulled from the Neynar API on Dec 9, 2026 for @bhammond (FID 3354673): your most recent 100 notifications, 100 likes given, and 14 replies, aggregated both directions. 261 people interacted with you in that window; your top 24 are shown.</span>
-  </div>
-
   <section class="identity" aria-label="Your Farcaster identity">
     <span class="avatar me" id="meAvatar" aria-hidden="true">B</span>
     <div class="who">
@@ -227,7 +222,11 @@
   <p class="privacy">Only you can see who's drifting. This just opens a friendly cast — nothing is labeled or shared about the list.</p>
 </section>
 
-<div class="toast" id="toast"></div>
+<div class="sample-strip" role="note">
+    <b>REAL DATA</b>
+    <span>Pulled from the Neynar API on Dec 9, 2026 for @bhammond (FID 3354673): your most recent 100 notifications, 100 likes given, and 14 replies, aggregated both directions. 261 people interacted with you in that window; your top 24 are shown.</span>
+  </div>
+  <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
 <script>
@@ -322,7 +321,7 @@ function fcCompose(text){
       } else if(u.displayName){
         av.textContent = u.displayName.charAt(0).toUpperCase();
       }
-      document.getElementById("meStatusText").textContent = "Connected";
+      document.getElementById("meStatusText").textContent = "Connected"; if(u.fid && typeof loadCrew === "function") loadCrew(u.fid);
     }
   }
   try{
@@ -338,80 +337,93 @@ function fcCompose(text){
   }catch(e){ fcReady(); }
 })();
 
+/* ---------- Live personalization: swap in the opener's own crew ---------- */
+ var crewLive = false;
+ function loadCrew(fid){
+   if(!fid) return;
+   fetch('/api/crew?fid=' + fid).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+     if(!data || !data.people || !data.people.length) return;
+     PEOPLE = data.people; crewLive = true;
+     var b = document.querySelector('.sample-strip b'); if(b) b.textContent = 'YOUR CREW · LIVE';
+     var sp = document.querySelector('.sample-strip span');
+     if(sp) sp.textContent = 'Live from the Neynar API: ' + data.total_people + ' people in your recent interaction window; your top ' + data.people.length + ' are shown, with profile pictures.';
+     render();
+   }).catch(function(){});
+ }
 /* ---------- Sample data, shaped like Neynar / Farcaster API responses ----------
    fid, username, display_name, interaction counts (90d), recency, trend.
    The live version replaces this array with Neynar results for the user's FID. */
 var PEOPLE = [
- {fid:5283, username:"dylanb.eth", display_name:"Dylan Brodeur", circle:"inner", mutual:true, last_days:0,
+ {fid:5283, username:"dylanb.eth", display_name:"Dylan Brodeur", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/e8386a52-391c-476b-bc4b-9505d20e9c00/original", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:5, replies_received:2, likes:53, recasts:0, mentions:1}, trend_pct:1633,
   topic:"your recent casts", last_cast:"I never skip the walk, good to be outside for a bit"},
- {fid:340885, username:"vrn.eth", display_name:"Veronica", circle:"inner", mutual:true, last_days:0,
+ {fid:340885, username:"vrn.eth", display_name:"Veronica", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/f8efb944-b41f-43ec-0186-7442d08b9300/original", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:2, replies_received:3, likes:44, recasts:2, mentions:1}, trend_pct:5200,
   topic:"your recent casts", last_cast:"Hahahaha hey but you're still ON the leaderboard :) We're in the same boat! (and celebrating being wrong and subsequently updating imo is an important intellectual virtue)"},
- {fid:527487, username:"ns", display_name:"Network School", circle:"inner", mutual:true, last_days:0,
+ {fid:527487, username:"ns", display_name:"Network School", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/ffde9744-218f-4bfd-afc9-76573b61af00/original", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:30, recasts:8, mentions:0}, trend_pct:3800,
   topic:"your recent casts", last_cast:""},
- {fid:478308, username:"degenking1", display_name:"SaUrio.eth🎭🎩Ⓜ️🍔", circle:"rising", mutual:false, last_days:0,
+ {fid:478308, username:"degenking1", display_name:"SaUrio.eth🎭🎩Ⓜ️🍔", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/2fe8b098-cd2a-42db-fd03-014a627c5e00/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:7, likes:19, recasts:0, mentions:0}, trend_pct:2600,
   topic:"your recent casts", last_cast:"That prompt is dangerously good — now I want to see what it says about me too."},
- {fid:514036, username:"subhanahmad", display_name:"Johnson", circle:"rising", mutual:false, last_days:0,
+ {fid:514036, username:"subhanahmad", display_name:"Johnson", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/5e1f5aa1-0b89-41c0-e60a-e035f3f4f900/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:6, likes:15, recasts:0, mentions:0}, trend_pct:2100,
   topic:"your recent casts", last_cast:"Love this! Passion gives you the motivation, and consistency turns it into something valuable."},
- {fid:37, username:"balajis.eth", display_name:"balajis", circle:"inner", mutual:true, last_days:0,
+ {fid:37, username:"balajis.eth", display_name:"balajis", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/16e9ecaa-0837-4243-4316-ceeb9db19600/original", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:32, recasts:0, mentions:0}, trend_pct:3100,
   topic:"your recent casts", last_cast:""},
- {fid:635889, username:"eth3", display_name:"eth.base.eth 🔵", circle:"rising", mutual:false, last_days:0,
+ {fid:635889, username:"eth3", display_name:"eth.base.eth 🔵", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/d9342b00-9261-44e3-fe2f-6fba2761fb00/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:16, recasts:8, mentions:0}, trend_pct:2400,
   topic:"your recent casts", last_cast:""},
- {fid:256328, username:"shakil4", display_name:"Mahmood Shakil", circle:"rising", mutual:false, last_days:0,
+ {fid:256328, username:"shakil4", display_name:"Mahmood Shakil", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/5a292e82-d0f6-454a-7835-905670f1cc00/rectcrop3", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:31, recasts:0, mentions:0}, trend_pct:3100,
   topic:"your recent casts", last_cast:""},
- {fid:3854, username:"darrylyeo", display_name:"Darryl Yeo 🌸", circle:"inner", mutual:true, last_days:0,
+ {fid:3854, username:"darrylyeo", display_name:"Darryl Yeo 🌸", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/75ecf133-a5e9-4991-a273-6dc4391be200/original", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:22, recasts:4, mentions:0}, trend_pct:2600,
   topic:"your recent casts", last_cast:""},
- {fid:777527, username:"akela113", display_name:"Siarhei", circle:"rising", mutual:false, last_days:0,
+ {fid:777527, username:"akela113", display_name:"Siarhei", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/47967419-3cf1-49d5-0703-177d8c720200/rectcrop3", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:19, recasts:3, mentions:0}, trend_pct:2200,
   topic:"your recent casts", last_cast:""},
- {fid:650929, username:"mioku.base.eth", display_name:"Mioku", circle:"rising", mutual:false, last_days:0,
+ {fid:650929, username:"mioku.base.eth", display_name:"Mioku", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/dc95d8b1-2fa2-451a-eee0-4e4c41dc0600/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:25, recasts:0, mentions:0}, trend_pct:2500,
   topic:"your recent casts", last_cast:""},
- {fid:1, username:"farcaster", display_name:"Farcaster", circle:"inner", mutual:true, last_days:0,
+ {fid:1, username:"farcaster", display_name:"Farcaster", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/7228361d-7a7f-47b4-ee83-cb171f09b200/original", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:0, replies_received:1, likes:20, recasts:0, mentions:0}, trend_pct:2100,
   topic:"your recent casts", last_cast:"good idea! for now you can always make one with a Snap\nhttps://farcaster.xyz/farcaster/0x8a0dfe37\nhttps://github.com/farcasterxyz/snap"},
- {fid:1321999, username:"xcu", display_name:"xcu🟦", circle:"rising", mutual:false, last_days:0,
+ {fid:1321999, username:"xcu", display_name:"xcu🟦", pfp_url:"https://res.cloudinary.com/base-app/image/upload/f_auto/v1763150028/41775ea6-f382-45e0-aac0-71d8af6051c2.jpg", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:12, recasts:5, mentions:0}, trend_pct:1700,
   topic:"your recent casts", last_cast:""},
- {fid:1397420, username:"mypokerofff", display_name:"mypokerofff", circle:"rising", mutual:false, last_days:0,
+ {fid:1397420, username:"mypokerofff", display_name:"mypokerofff", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/a902827f-8bf0-45e9-6a51-b9e28b5a5900/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:1, likes:13, recasts:2, mentions:0}, trend_pct:1600,
   topic:"your recent casts", last_cast:"Wonderful place"},
- {fid:873472, username:"sergoov", display_name:"Sergo Ov", circle:"rising", mutual:false, last_days:0,
+ {fid:873472, username:"sergoov", display_name:"Sergo Ov", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/5f5fc0b2-fff2-47f3-311f-e70a6cb9a600/rectcrop3", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:14, recasts:2, mentions:0}, trend_pct:1600,
   topic:"your recent casts", last_cast:""},
- {fid:925870, username:"esoes", display_name:"Namaha base.eth", circle:"rising", mutual:false, last_days:0,
+ {fid:925870, username:"esoes", display_name:"Namaha base.eth", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/741c50c3-de2a-42d6-6923-6009dc8b5600/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:9, recasts:4, mentions:0}, trend_pct:1300,
   topic:"your recent casts", last_cast:""},
- {fid:925851, username:"serkann", display_name:"Azuki.ink Base.Eth", circle:"rising", mutual:false, last_days:0,
+ {fid:925851, username:"serkann", display_name:"Azuki.ink Base.Eth", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/58f5803e-6ec7-4ed9-153b-4d1bad34cb00/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:7, recasts:4, mentions:0}, trend_pct:1100,
   topic:"your recent casts", last_cast:""},
- {fid:191554, username:"ivc", display_name:"ivc", circle:"rising", mutual:false, last_days:0,
+ {fid:191554, username:"ivc", display_name:"ivc", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/57f760ba-1884-4df3-eb98-bb09d80db400/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:1, likes:9, recasts:1, mentions:0}, trend_pct:1100,
   topic:"your recent casts", last_cast:"Yoooo daz my  roomie 🫶🏼"},
- {fid:516359, username:"nothing11", display_name:"NOTHING 🦉", circle:"rising", mutual:false, last_days:0,
+ {fid:516359, username:"nothing11", display_name:"NOTHING 🦉", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/2522f48b-4b90-4f17-ea2f-3cda8f5d3800/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:10, recasts:2, mentions:0}, trend_pct:1200,
   topic:"your recent casts", last_cast:""},
- {fid:512579, username:"jin-kzy", display_name:"Jin", circle:"rising", mutual:false, last_days:0,
+ {fid:512579, username:"jin-kzy", display_name:"Jin", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/dd829afe-d813-45f8-667f-1aaacafa7800/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:14, recasts:0, mentions:0}, trend_pct:1400,
   topic:"your recent casts", last_cast:""},
- {fid:873618, username:"maksxolov", display_name:"Maks Xolov", circle:"rising", mutual:false, last_days:0,
+ {fid:873618, username:"maksxolov", display_name:"Maks Xolov", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/7cc2326d-bbed-4540-0560-ef1a272d2d00/rectcrop3", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:10, recasts:2, mentions:0}, trend_pct:1200,
   topic:"your recent casts", last_cast:""},
- {fid:5406, username:"bradq", display_name:"bradq", circle:"rising", mutual:false, last_days:0,
+ {fid:5406, username:"bradq", display_name:"bradq", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/3a21e0f2-9a08-4eb8-7d0a-85b60523a000/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:1, replies_received:0, likes:11, recasts:0, mentions:0}, trend_pct:1200,
   topic:"your recent casts", last_cast:""},
- {fid:1094465, username:"dreasky", display_name:"Dreasky", circle:"rising", mutual:false, last_days:0,
+ {fid:1094465, username:"dreasky", display_name:"Dreasky", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/13cd6c7b-8fd2-4768-48ca-e32ac3620100/original", circle:"rising", mutual:false, last_days:0,
   counts:{replies_sent:0, replies_received:3, likes:5, recasts:0, mentions:0}, trend_pct:800,
   topic:"your recent casts", last_cast:"Agnosco amiculum vita clamo vilis certe."},
- {fid:840616, username:"electrafrost", display_name:"electrafrost.eth", circle:"inner", mutual:true, last_days:0,
+ {fid:840616, username:"electrafrost", display_name:"electrafrost.eth", pfp_url:"https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/9e8b26e7-0b5e-4d00-9655-e1e749892e00/rectcrop3", circle:"inner", mutual:true, last_days:0,
   counts:{replies_sent:0, replies_received:0, likes:12, recasts:1, mentions:0}, trend_pct:1300,
   topic:"your recent casts", last_cast:""}
 ];
@@ -466,7 +478,7 @@ function renderCrewCard(){
   var top = PEOPLE.filter(function(p){ return p.circle !== "drifting"; }).slice().sort(byStrength).slice(0,6);
   document.getElementById("crewBubbles").innerHTML = top.map(function(p, i){
     var size = [62,56,52,48,44,42][i] || 42;
-    return '<div class="bubble-wrap"><span class="bubble" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.32) + 'px;background:' + avatarColor(p) + '">' + esc(initials(p.display_name)) + '</span><span>@' + esc(p.username) + '</span></div>';
+    return '<div class="bubble-wrap"><span class="bubble" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.32) + 'px;background:' + avatarColor(p) + '">' + (p.pfp_url ? '<img src="' + esc(p.pfp_url) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(initials(p.display_name))) + '</span><span>@' + esc(p.username) + '</span></div>';
   }).join("");
   var tot = PEOPLE.reduce(function(s,p){ return s + total(p); }, 0);
   var inner = PEOPLE.filter(function(p){ return p.circle === "inner"; }).length;
@@ -496,7 +508,7 @@ function personHtml(p){
   var trendCls = p.trend_pct > 10 ? "up" : (p.trend_pct < -10 ? "down" : "flat");
   var trendTxt = (p.trend_pct > 0 ? "▲ " : (p.trend_pct < 0 ? "▼ " : "• ")) + Math.abs(p.trend_pct) + "% vs prior 30d";
   var h = '<article class="person ' + p.circle + '" id="person-' + p.fid + '">';
-  h += '<div class="p-head"><span class="avatar" style="background:' + avatarColor(p) + '">' + esc(initials(p.display_name)) + '</span>' +
+  h += '<div class="p-head"><span class="avatar" style="background:' + avatarColor(p) + '">' + (p.pfp_url ? '<img src="' + esc(p.pfp_url) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(initials(p.display_name))) + '</span>' +
     '<div class="p-id"><div class="name">' + esc(p.display_name) +
     (p.mutual ? '<span class="mutual">Mutual</span>' : '') +
     (p.reconnected ? '<span class="reconnected-tag">Reconnect opened</span>' : '') +
@@ -567,8 +579,8 @@ function openersFor(p){
 }
 function fillSheet(p){
   sheetPerson = p; sheetOpener = 0;
-  document.getElementById("sheetAvatar").style.background = avatarColor(p);
-  document.getElementById("sheetAvatar").textContent = initials(p.display_name);
+  document.getElementById("sheetAvatar").style.background = avatarColor(p); var _sa=document.getElementById("sheetAvatar"); if(p.pfp_url){ _sa.textContent=""; var _im=document.createElement("img"); _im.src=p.pfp_url; _im.alt=""; _im.style.cssText="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"; _sa.appendChild(_im); }
+  if(!p.pfp_url) document.getElementById("sheetAvatar").textContent = initials(p.display_name);
   document.getElementById("sheetTitle").textContent = "Reconnect with " + p.display_name;
   document.getElementById("sheetSub").textContent = "@" + p.username + " · " + total(p) + " past interactions · quiet for " + p.last_days + " days";
   document.getElementById("sheetCast").innerHTML = "<span>Their last cast you engaged with</span>“" + esc(p.last_cast) + "”";
