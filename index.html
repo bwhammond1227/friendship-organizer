@@ -325,15 +325,18 @@ function fcCompose(text){
     }
   }
   try{
-    var inApp = s.isInMiniApp ? s.isInMiniApp() : true;
-    Promise.resolve(inApp).then(function(inside){
-      if(inside === false) return;
+    fcReady();
+    var tries = 0;
+    (function tryContext(){
+      tries++;
       if(s.context){
         var ctx = typeof s.context === "function" ? s.context() : s.context;
-        Promise.resolve(ctx).then(applyContext).catch(function(){});
+        Promise.resolve(ctx).then(function(c){
+          if(c && c.user && c.user.fid){ applyContext(c); }
+          else if(tries < 5){ setTimeout(tryContext, 1200); }
+        }).catch(function(){ if(tries < 5) setTimeout(tryContext, 1200); });
       }
-      fcReady();
-    }).catch(function(){ fcReady(); });
+    })();
   }catch(e){ fcReady(); }
 })();
 
