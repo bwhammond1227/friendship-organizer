@@ -110,6 +110,7 @@
   .person{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
   .person.drifting{border-color:var(--rose);border-width:1.5px}
   .p-head{display:flex;align-items:center;gap:11px}
+  .p-head[data-profile]:hover .name{text-decoration:underline;text-underline-offset:3px}
   .p-head .avatar{width:44px;height:44px;font-size:15px}
   .p-id{min-width:0;flex:1}
   .p-id .name{font-size:15.5px;font-weight:800;line-height:1.25;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -236,7 +237,7 @@
     <b>EXAMPLE CREW</b>
     <span>This is Ben Hammond’s crew (@bhammond), pulled from the Neynar API on Dec 9, 2026. Open NS Friends inside Farcaster and it swaps in your crew automatically — or look anyone up above.</span>
   </div>
-  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 10 · explainer removed</p>
+  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 11 · tappable profiles</p>
   <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
@@ -302,6 +303,24 @@ function fcOpen(url){
   }
   window.open(url, "_blank", "noopener");
 }
+
+/* Tap a friend (card header or crew bubble) to open their Farcaster profile:
+   native viewProfile inside Farcaster, profile page otherwise. */
+function openProfile(fid){
+  var p = null;
+  for(var i = 0; i < PEOPLE.length; i++){ if(PEOPLE[i].fid === fid){ p = PEOPLE[i]; break; } }
+  if(!p) return;
+  tap();
+  var s = fcSdk() || window.__fcSdk;
+  if(s && s.actions && s.actions.viewProfile && p.fid){
+    try { var r = s.actions.viewProfile({fid: p.fid}); if(r && r.catch) r.catch(function(){}); return; } catch(e) {}
+  }
+  fcOpen("https://farcaster.xyz/" + p.username);
+}
+document.addEventListener("click", function(e){
+  var t = (e.target && e.target.closest) ? e.target.closest("[data-profile]") : null;
+  if(t){ openProfile(parseInt(t.getAttribute("data-profile"), 10)); }
+});
 /* Opens the composer so the person posts from their own account. */
 function fcCompose(text, embeds){
   var s = fcSdk();
@@ -585,7 +604,7 @@ function renderCrewCard(){
   var top = PEOPLE.filter(function(p){ return p.circle !== "drifting"; }).slice().sort(byStrength).slice(0,6);
   document.getElementById("crewBubbles").innerHTML = top.map(function(p, i){
     var size = [62,56,52,48,44,42][i] || 42;
-    return '<div class="bubble-wrap"><span class="bubble" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.32) + 'px;background:' + avatarColor(p) + '">' + (p.pfp_url ? '<img src="' + esc(p.pfp_url) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(initials(p.display_name))) + '</span><span>@' + esc(p.username) + '</span></div>';
+    return '<div class="bubble-wrap" data-profile="' + p.fid + '" title="View profile on Farcaster" style="cursor:pointer"><span class="bubble" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.32) + 'px;background:' + avatarColor(p) + '">' + (p.pfp_url ? '<img src="' + esc(p.pfp_url) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(initials(p.display_name))) + '</span><span>@' + esc(p.username) + '</span></div>';
   }).join("");
   var tot = PEOPLE.reduce(function(s,p){ return s + total(p); }, 0);
   var inner = PEOPLE.filter(function(p){ return p.circle === "inner"; }).length;
@@ -615,7 +634,7 @@ function personHtml(p){
   var trendCls = p.trend_pct > 10 ? "up" : (p.trend_pct < -10 ? "down" : "flat");
   var trendTxt = (p.trend_pct > 0 ? "▲ " : (p.trend_pct < 0 ? "▼ " : "• ")) + Math.abs(p.trend_pct) + "% vs prior 30d";
   var h = '<article class="person ' + p.circle + '" id="person-' + p.fid + '">';
-  h += '<div class="p-head"><span class="avatar" style="background:' + avatarColor(p) + '">' + (p.pfp_url ? '<img src="' + esc(p.pfp_url) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(initials(p.display_name))) + '</span>' +
+  h += '<div class="p-head" data-profile="' + p.fid + '" title="View profile on Farcaster" style="cursor:pointer"><span class="avatar" style="background:' + avatarColor(p) + '">' + (p.pfp_url ? '<img src="' + esc(p.pfp_url) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">' : esc(initials(p.display_name))) + '</span>' +
     '<div class="p-id"><div class="name">' + esc(p.display_name) +
     (p.mutual ? '<span class="mutual">Mutual</span>' : '') +
     (p.reconnected ? '<span class="reconnected-tag">Reconnect opened</span>' : '') +
