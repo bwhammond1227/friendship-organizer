@@ -7,9 +7,15 @@
 const BASE = "https://api.neynar.com/v2/farcaster";
 
 async function get(path, key) {
-  const r = await fetch(BASE + path, { headers: { "x-api-key": key, accept: "application/json" } });
-  if (!r.ok) throw new Error(path + " -> " + r.status);
-  return r.json();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(BASE + path, { headers: { "x-api-key": key, accept: "application/json" } });
+    if (r.ok) return r.json();
+    if ((r.status === 503 || r.status === 429) && attempt === 0) {
+      await new Promise(res => setTimeout(res, 900));
+      continue;
+    }
+    throw new Error(path + " -> " + r.status);
+  }
 }
 
 function ts(s) { const d = s ? new Date(s) : null; return d && !isNaN(d) ? d : null; }
@@ -21,9 +27,15 @@ module.exports = async (req, res) => {
   let meUser = null;
   try {
     if (!fid && req.query && req.query.username) {
-      const uname = String(req.query.username).replace(/^@/, "").trim();
-      const r = await get("/user/by_username?username=" + encodeURIComponent(uname), key);
-      if (r && r.user) { meUser = r.user; fid = r.user.fid; }
+      const uname = String(req.query.username).replace(/^@/, "").trim().toLowerCase();
+      const candidates = [uname];
+      if (uname.endsWith(".eth")) candidates.push(uname.slice(0, -4));
+      for (const cand of candidates) {
+        try {
+          const r = await get("/user/by_username?username=" + encodeURIComponent(cand), key);
+          if (r && r.user) { meUser = r.user; fid = r.user.fid; break; }
+        } catch (e) { /* try next candidate */ }
+      }
     }
     if (fid && !meUser) {
       const b = await get("/user/bulk?fids=" + fid, key);
