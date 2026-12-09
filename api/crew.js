@@ -17,8 +17,20 @@ function ts(s) { const d = s ? new Date(s) : null; return d && !isNaN(d) ? d : n
 module.exports = async (req, res) => {
   const key = process.env.NEYNAR_API_KEY;
   if (!key) { res.status(500).json({ error: "NEYNAR_API_KEY not set" }); return; }
-  const fid = parseInt((req.query && req.query.fid) || "", 10);
-  if (!fid) { res.status(400).json({ error: "fid required" }); return; }
+  let fid = parseInt((req.query && req.query.fid) || "", 10);
+  let meUser = null;
+  try {
+    if (!fid && req.query && req.query.username) {
+      const uname = String(req.query.username).replace(/^@/, "").trim();
+      const r = await get("/user/by_username?username=" + encodeURIComponent(uname), key);
+      if (r && r.user) { meUser = r.user; fid = r.user.fid; }
+    }
+    if (fid && !meUser) {
+      const b = await get("/user/bulk?fids=" + fid, key);
+      if (b && b.users && b.users[0]) meUser = b.users[0];
+    }
+  } catch (e) { /* fall through to fid check */ }
+  if (!fid) { res.status(404).json({ error: "user not found" }); return; }
 
   try {
     const people = new Map();
@@ -118,7 +130,8 @@ module.exports = async (req, res) => {
     const top = out.slice(0, 24).map(({ _score, ...rest }) => rest);
 
     res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
-    res.status(200).json({ people: top, total_people: out.length, total_interactions: totalInteractions });
+    res.status(200).json({ people: top, total_people: out.length, total_interactions: totalInteractions,
+      user: meUser ? { fid: meUser.fid, username: meUser.username, display_name: meUser.display_name, pfp_url: meUser.pfp_url || "" } : null });
   } catch (e) {
     res.status(502).json({ error: String(e && e.message || e) });
   }
