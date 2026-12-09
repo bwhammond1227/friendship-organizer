@@ -6,7 +6,7 @@
   },
   "miniapp": {
     "version": "1",
-    "name": "Friendship Organizer",
+    "name": "NS Friends",
     "iconUrl": "https://friendship-organizer.vercel.app/icon.png",
     "homeUrl": "https://friendship-organizer.vercel.app/",
     "splashImageUrl": "https://friendship-organizer.vercel.app/splash.png",
@@ -17,7 +17,7 @@
     "tags": ["friends", "crew", "social", "farcaster"],
     "heroImageUrl": "https://friendship-organizer.vercel.app/embed.png",
     "tagline": "Know your crew",
-    "ogTitle": "Friendship Organizer",
+    "ogTitle": "NS Friends",
     "ogDescription": "Your Farcaster crew, visualized and organized into circles.",
     "ogImageUrl": "https://friendship-organizer.vercel.app/embed.png"
   }
