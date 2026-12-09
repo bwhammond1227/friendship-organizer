@@ -236,7 +236,7 @@
     <b>EXAMPLE CREW</b>
     <span>This is Ben Hammond’s crew (@bhammond), pulled from the Neynar API on Dec 9, 2026. Open NS Friends inside Farcaster and it swaps in your crew automatically — or look anyone up above.</span>
   </div>
-  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 8 · crew picture casts</p>
+  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 9 · picture pre-warm</p>
   <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
@@ -669,11 +669,23 @@ function render(){
 
 /* ---------- share crew (never includes Drifting) ---------- */
 document.getElementById("shareCrewBtn").addEventListener("click", function(){
+  var btn = this;
+  if(btn.disabled) return;
   tap();
   var top = PEOPLE.filter(function(p){ return p.circle !== "drifting"; }).slice().sort(byStrength).slice(0,6);
   var handles = top.map(function(p){ return "@" + p.username; }).join(" ");
   var tot = PEOPLE.reduce(function(s,p){ return s + total(p); }, 0);
-  fcCompose("My Farcaster crew 💜\n\nThe people I actually talk to here: " + handles + "\n\n" + tot + " interactions in 90 days — replies, likes, recasts, mentions — ranked by NS Friends.", [location.origin + "/api/card?fid=" + currentFid, location.origin + "/"]);
+  var cardUrl = location.origin + "/api/card?fid=" + currentFid;
+  var text = "My Farcaster crew 💜\n\nThe people I actually talk to here: " + handles + "\n\n" + tot + " interactions in 90 days — replies, likes, recasts, mentions — ranked by NS Friends.";
+  btn.disabled = true;
+  toast("Preparing your crew picture\u2026");
+  var warmed = false;
+  var warm = fetch(cardUrl).then(function(r){ warmed = r.ok; }).catch(function(){});
+  var cap = new Promise(function(res){ setTimeout(res, 30000); });
+  Promise.race([warm, cap]).then(function(){
+    btn.disabled = false;
+    fcCompose(text, [cardUrl, location.origin + "/"]);
+  });
 });
 
 /* ---------- reconnect sheet ---------- */
