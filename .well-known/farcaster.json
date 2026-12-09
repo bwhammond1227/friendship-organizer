@@ -1,0 +1,24 @@
+{
+  "accountAssociation": {
+    "header": "PASTE_HEADER_FROM_FARCASTER_MANIFEST_TOOL",
+    "payload": "PASTE_PAYLOAD_FROM_FARCASTER_MANIFEST_TOOL",
+    "signature": "PASTE_SIGNATURE_FROM_FARCASTER_MANIFEST_TOOL"
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "Friendship Organizer",
+    "iconUrl": "https://friendship-organizer.vercel.app/icon.png",
+    "homeUrl": "https://friendship-organizer.vercel.app/",
+    "splashImageUrl": "https://friendship-organizer.vercel.app/splash.png",
+    "splashBackgroundColor": "#7959FF",
+    "subtitle": "Your Farcaster crew, organized",
+    "description": "See who you actually interact with on Farcaster, sorted into circles: inner circle, rising, and drifting, with one-tap reconnects and a shareable crew card.",
+    "primaryCategory": "social",
+    "tags": ["friends", "crew", "social", "farcaster"],
+    "heroImageUrl": "https://friendship-organizer.vercel.app/embed.png",
+    "tagline": "Know your crew",
+    "ogTitle": "Friendship Organizer",
+    "ogDescription": "Your Farcaster crew, visualized and organized into circles.",
+    "ogImageUrl": "https://friendship-organizer.vercel.app/embed.png"
+  }
+}
