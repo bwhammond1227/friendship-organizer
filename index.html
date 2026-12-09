@@ -180,6 +180,7 @@
       <span id="meHandle">@bhammond · Farcaster identity, no signup</span>
     </div>
     <span class="live-dot"><i></i><span id="meStatusText">Preview</span></span>
+    <button id="crewBtn" type="button" style="display:none;margin-left:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--fc-primary,#7959FF);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer">Show my crew</button>
   </section>
 
   <!-- SHAREABLE CREW CARD -->
@@ -226,7 +227,7 @@
     <b>REAL DATA</b>
     <span>Pulled from the Neynar API on Dec 9, 2026 for @bhammond (FID 3354673): your most recent 100 notifications, 100 likes given, and 14 replies, aggregated both directions. 261 people interacted with you in that window; your top 24 are shown.</span>
   </div>
-  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 4 · live-crew fetch on open</p>
+  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 5 · quick-auth identity</p>
   <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
@@ -338,6 +339,36 @@ function fcCompose(text){
         }).catch(function(){ if(tries < 5) setTimeout(tryContext, 1200); });
       }
     })();
+    function fidFromToken(t){
+      try{
+        var part = String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        while(part.length % 4) part += '=';
+        var j = JSON.parse(atob(part));
+        return j ? (j.sub || j.fid || null) : null;
+      }catch(e){ return null; }
+    }
+    function noteConnected(fid){
+      document.getElementById("meStatusText").textContent = "Connected";
+      var h = document.getElementById("meHandle");
+      if(h && h.textContent.indexOf("FID") === -1) h.textContent = "FID " + fid + " \u00b7 your crew, live";
+    }
+    function tryQuickAuth(){
+      var s2 = fcSdk();
+      if(!s2 || !s2.quickAuth || !s2.quickAuth.getToken) return;
+      Promise.resolve(s2.quickAuth.getToken()).then(function(res){
+        var tok = res && (res.token || res);
+        var fid = (typeof tok === "string") ? fidFromToken(tok) : null;
+        if(fid){ noteConnected(fid); loadCrew(fid); }
+      }).catch(function(){});
+    }
+    tryQuickAuth();
+    setTimeout(function(){ if(!crewLive) tryQuickAuth(); }, 2500);
+    setTimeout(function(){
+      if(!crewLive){
+        var b = document.getElementById("crewBtn");
+        if(b){ b.style.display = ""; b.addEventListener("click", function(){ tryQuickAuth(); }); }
+      }
+    }, 6000);
   }catch(e){ fcReady(); }
 })();
 
