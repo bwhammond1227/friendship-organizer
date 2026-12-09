@@ -174,13 +174,22 @@
   </header>
 
   <section class="identity" aria-label="Your Farcaster identity">
-    <span class="avatar me" id="meAvatar" aria-hidden="true">B</span>
+    <span class="avatar me" id="meAvatar" aria-hidden="true">?</span>
     <div class="who">
-      <b id="meName">Ben Hammond</b>
-      <span id="meHandle">@bhammond · Farcaster identity, no signup</span>
+      <b id="meName">Your Farcaster crew</b>
+      <span id="meHandle">Open inside Farcaster and this becomes you</span>
     </div>
     <span class="live-dot"><i></i><span id="meStatusText">Preview</span></span>
     <button id="crewBtn" type="button" style="display:none;margin-left:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--fc-primary,#7959FF);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer">Show my crew</button>
+  </section>
+
+  <section class="lookup" aria-label="Look up another crew" style="margin:0 0 14px">
+    <div style="display:flex;gap:8px">
+      <input id="lookupInput" type="text" placeholder="See anyone's crew: type a Farcaster username" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:1px solid var(--fc-border,#ddd);background:transparent;color:inherit;font:inherit">
+      <button id="lookupBtn" type="button" style="padding:12px 18px;border-radius:999px;border:0;background:var(--fc-primary,#7959FF);color:#fff;font:inherit;font-weight:600;cursor:pointer">Look up</button>
+      <button id="mineBtn" type="button" style="display:none;padding:12px 18px;border-radius:999px;border:1px solid var(--fc-border,#ddd);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer">Mine</button>
+    </div>
+    <p id="lookupMsg" style="margin:8px 2px 0;font-size:13px;opacity:.75"></p>
   </section>
 
   <!-- SHAREABLE CREW CARD -->
@@ -224,13 +233,26 @@
 </section>
 
 <div class="sample-strip" role="note">
-    <b>REAL DATA</b>
-    <span>Pulled from the Neynar API on Dec 9, 2026 for @bhammond (FID 3354673): your most recent 100 notifications, 100 likes given, and 14 replies, aggregated both directions. 261 people interacted with you in that window; your top 24 are shown.</span>
+    <b>EXAMPLE CREW</b>
+    <span>This is Ben Hammond’s crew (@bhammond), pulled from the Neynar API on Dec 9, 2026. Open NS Friends inside Farcaster and it swaps in your crew automatically — or look anyone up above.</span>
   </div>
-  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 5 · quick-auth identity</p>
+  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 6 · lookup + esm identity</p>
   <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
+<script type="module">
+  try {
+    const mod = await import("https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/+esm");
+    const sdk = mod.sdk;
+    window.__fcSdk = sdk;
+    try { await sdk.actions.ready(); } catch(e) {}
+    const inApp = await sdk.isInMiniApp().catch(function(){ return false; });
+    if (inApp) {
+      try { const ctx = await sdk.context; if (ctx) { window.__fcContext = ctx; window.dispatchEvent(new Event("fc-context")); } } catch(e) {}
+      try { const res = await sdk.quickAuth.getToken(); if (res && res.token) { window.__fcToken = res.token; window.dispatchEvent(new Event("fc-token")); } } catch(e) {}
+    }
+  } catch(e) {}
+</script>
 <script>
 (function(){
 "use strict";
@@ -379,12 +401,58 @@ function fcCompose(text){
    fetch('/api/crew?fid=' + fid).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
      if(!data || !data.people || !data.people.length) return;
      PEOPLE = data.people; crewLive = true;
+     if(data.user){ applyUser(data.user); }
      var b = document.querySelector('.sample-strip b'); if(b) b.textContent = 'YOUR CREW · LIVE';
      var sp = document.querySelector('.sample-strip span');
      if(sp) sp.textContent = 'Live from the Neynar API: ' + data.total_people + ' people in your recent interaction window; your top ' + data.people.length + ' are shown, with profile pictures.';
      render();
    }).catch(function(){});
  }
+/* ---------- Identity display + username lookup ---------- */
+ var BAKED_PEOPLE = null;
+ var viewingOther = false;
+ function applyUser(u){
+   if(!u) return;
+   document.getElementById("meName").textContent = u.display_name || u.username || "Your Farcaster crew";
+   document.getElementById("meHandle").textContent = "@" + (u.username || "") + " \u00b7 FID " + (u.fid || "\u2014");
+   var av = document.getElementById("meAvatar");
+   if(u.pfp_url){ av.textContent = ""; var im = document.createElement("img"); im.src = u.pfp_url; im.alt = ""; im.style.cssText = "width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"; av.appendChild(im); }
+   document.getElementById("meStatusText").textContent = "Connected";
+ }
+ function setStrip(heading, text){
+   var b = document.querySelector('.sample-strip b'); if(b) b.textContent = heading;
+   var sp = document.querySelector('.sample-strip span'); if(sp) sp.textContent = text;
+ }
+ function lookupCrew(){
+   var inp = document.getElementById("lookupInput");
+   var msg = document.getElementById("lookupMsg");
+   var name = (inp.value || "").trim().replace(/^@/, "");
+   if(!name){ msg.textContent = "Type a username first."; return; }
+   msg.textContent = "Loading @" + name + "'s crew\u2026";
+   fetch('/api/crew?username=' + encodeURIComponent(name)).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+     if(!data || !data.people || !data.people.length){ msg.textContent = "No crew found for @" + name + " \u2014 check the username."; return; }
+     if(!BAKED_PEOPLE) BAKED_PEOPLE = PEOPLE;
+     PEOPLE = data.people; viewingOther = true;
+     if(data.user) applyUser(data.user);
+     setStrip("VIEWING @" + name.toUpperCase() + "'S CREW", "Live from the Neynar API: " + data.total_people + " people in @" + name + "'s recent interaction window; their top " + data.people.length + " are shown, with profile pictures.");
+     document.getElementById("mineBtn").style.display = "";
+     msg.textContent = "";
+     render();
+   }).catch(function(){ msg.textContent = "Lookup failed \u2014 try again in a moment."; });
+ }
+ function backToMine(){
+   if(BAKED_PEOPLE){ PEOPLE = BAKED_PEOPLE; }
+   viewingOther = false;
+   document.getElementById("mineBtn").style.display = "none";
+   document.getElementById("lookupMsg").textContent = "";
+   render();
+ }
+ document.getElementById("lookupBtn").addEventListener("click", lookupCrew);
+ document.getElementById("mineBtn").addEventListener("click", backToMine);
+ document.getElementById("lookupInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); lookupCrew(); } });
+ window.addEventListener("fc-context", function(){ var c = window.__fcContext; if(c && c.user && c.user.fid && typeof loadCrew === "function"){ applyUser({fid:c.user.fid, username:c.user.username, display_name:c.user.displayName, pfp_url:c.user.pfpUrl}); loadCrew(c.user.fid); } });
+ window.addEventListener("fc-token", function(){ var t = window.__fcToken; if(!t || crewLive) return; var part = String(t).split('.')[1]; if(!part) return; try { var j = JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))); var fid = j && (j.sub || j.fid); if(fid && typeof loadCrew === "function") loadCrew(fid); } catch(e) {} });
+
 /* ---------- Sample data, shaped like Neynar / Farcaster API responses ----------
    fid, username, display_name, interaction counts (90d), recency, trend.
    The live version replaces this array with Neynar results for the user's FID. */
