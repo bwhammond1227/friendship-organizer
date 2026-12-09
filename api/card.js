@@ -74,7 +74,7 @@ module.exports = async (req, res) => {
     const ir = new ImageResponse(el, { width: 1200, height: 800 });
     const buf = Buffer.from(await ir.arrayBuffer());
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
     res.status(200).send(buf);
   } catch (e) {
     res.status(500).json({ error: String(e && e.message || e) });
