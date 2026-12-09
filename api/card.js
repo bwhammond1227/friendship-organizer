@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
     p.pfp_url
       ? h("img", { width: 148, height: 148, borderRadius: 74, border: "5px solid rgba(255,255,255,0.9)", objectFit: "cover" }, undefined, { src: p.pfp_url })
       : h("div", { width: 148, height: 148, borderRadius: 74, background: "rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 56, fontWeight: 700, color: "#fff" }, (p.display_name || "?").charAt(0).toUpperCase()),
-    h("div", { marginTop: 14, fontSize: 23, color: "#fff", maxWidth: 168, overflow: "hidden" }, "@" + p.username)
+    h("div", { marginTop: 14, fontSize: 21, color: "#fff", maxWidth: 164, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, "@" + p.username)
   ]);
 
   const stat = (num, label) => h("div", { display: "flex", flexDirection: "column", alignItems: "center" }, [
