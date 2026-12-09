@@ -3,7 +3,7 @@
 // the person's top 6 crew as profile photos in one picture, with stats.
 // Used as the image embed when someone casts their crew.
 
-const { ImageResponse } = require("@vercel/og");
+// @vercel/og is ESM-only: loaded with a dynamic import inside the handler.
 
 function h(type, style, children, extra) {
   const props = { style: style || {} };
@@ -13,6 +13,7 @@ function h(type, style, children, extra) {
 }
 
 module.exports = async (req, res) => {
+  const { ImageResponse } = await import("@vercel/og");
   const host = req.headers.host || "friendship-organizer.vercel.app";
   const q = req.query || {};
   let crewUrl = "https://" + host + "/api/crew?";
