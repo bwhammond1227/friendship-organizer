@@ -34,6 +34,7 @@ module.exports = async (req, res) => {
   } catch (e) { /* render the generic card */ }
 
   const top = people.slice(0, 6);
+
   const avatarCell = (p) => h("div", {
     display: "flex", flexDirection: "column", alignItems: "center", width: 168
   }, [
@@ -63,10 +64,14 @@ module.exports = async (req, res) => {
     h("div", { display: "flex", justifyContent: "space-between", marginTop: 44, width: "100%" },
       top.length ? top.map(avatarCell) : [h("div", { fontSize: 30, color: "#fff" }, "Open NS Friends to see your crew")]),
     h("div", { display: "flex", justifyContent: "space-around", marginTop: "auto", width: "100%",
-               borderTop: "2px solid rgba(255,255,255,0.25)", paddingTop: 30 }, [
+               borderTop: "2px solid rgba(255,255,255,0.25)", paddingTop: 26 }, [
       stat(totalPeople, "people in the crew"),
       stat(totalInteractions, "interactions"),
       stat(inner, "in the inner circle")
+    ]),
+    h("div", { display: "flex", justifyContent: "center", width: "100%", marginTop: 30 }, [
+      h("div", { background: "#ffffff", color: "#5B3DF0", fontSize: 30, fontWeight: 800,
+                 padding: "18px 54px", borderRadius: 999 }, "See my crew")
     ])
   ]);
 
