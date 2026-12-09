@@ -248,7 +248,7 @@ var CONFIG = {
 
 /* ---------- Farcaster mini app (mirrors the starter's lib/useMiniApp.ts) ---------- */
 function fcSdk(){
-  var cands = [window.sdk, window.miniappSdk, window.farcasterMiniappSdk,
+  var cands = [(window.miniapp && window.miniapp.sdk), window.sdk, window.miniappSdk, window.farcasterMiniappSdk,
     (window.frameSDK && window.frameSDK.sdk), (window.farcaster && window.farcaster.sdk)];
   for(var i=0;i<cands.length;i++){ if(cands[i] && cands[i].actions) return cands[i]; }
   return null;
