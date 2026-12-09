@@ -7,11 +7,11 @@
 const BASE = "https://api.neynar.com/v2/farcaster";
 
 async function get(path, key) {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const r = await fetch(BASE + path, { headers: { "x-api-key": key, accept: "application/json" } });
     if (r.ok) return r.json();
-    if ((r.status === 503 || r.status === 429) && attempt === 0) {
-      await new Promise(res => setTimeout(res, 900));
+    if ((r.status === 503 || r.status === 429) && attempt < 2) {
+      await new Promise(res => setTimeout(res, 1200));
       continue;
     }
     throw new Error(path + " -> " + r.status);
