@@ -236,7 +236,7 @@
     <b>EXAMPLE CREW</b>
     <span>This is Ben Hammond’s crew (@bhammond), pulled from the Neynar API on Dec 9, 2026. Open NS Friends inside Farcaster and it swaps in your crew automatically — or look anyone up above.</span>
   </div>
-  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 6 · lookup + esm identity</p>
+  <p id="buildTag" style="text-align:center;font-size:11px;opacity:.55;margin:10px 0 2px">NS Friends build 7 · lookup retries</p>
   <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/dist/index.min.js"></script>
@@ -429,7 +429,8 @@ function fcCompose(text){
    var name = (inp.value || "").trim().replace(/^@/, "");
    if(!name){ msg.textContent = "Type a username first."; return; }
    msg.textContent = "Loading @" + name + "'s crew\u2026";
-   fetch('/api/crew?username=' + encodeURIComponent(name)).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+   var attemptLookup = function(){ return fetch('/api/crew?username=' + encodeURIComponent(name)).then(function(r){ return r.ok ? r.json() : null; }); };
+   attemptLookup().then(function(data){ return data || new Promise(function(res){ setTimeout(function(){ res(attemptLookup()); }, 1500); }); }).then(function(data){
      if(!data || !data.people || !data.people.length){ msg.textContent = "No crew found for @" + name + " \u2014 check the username."; return; }
      if(!BAKED_PEOPLE) BAKED_PEOPLE = PEOPLE;
      PEOPLE = data.people; viewingOther = true;
